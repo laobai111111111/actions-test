@@ -1,0 +1,26 @@
+name: runners-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: System info
+        shell: bash
+        run: |
+          echo "OS: ${{ matrix.os }}"
+          uname -a || true
+          mkdir -p out
+          echo "runner=${{ matrix.os }}" > out/info-${{ matrix.os }}.txt
+          cat out/info-${{ matrix.os }}.txt
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: info-${{ matrix.os }}
+          path: out/
